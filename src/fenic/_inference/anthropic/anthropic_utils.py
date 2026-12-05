@@ -33,14 +33,16 @@ def convert_messages(messages: LMRequestMessages) -> tuple[TextBlockParam, list[
             type="text",
             cache_control=EPHEMERAL_CACHE_CONTROL
         )
+        # Plain dicts: anthropic>=1.0 turned MessageParam into a Union, which
+        # can't be called like the TypedDict it used to be.
         message_params: list[MessageParam] = []
         for example in messages.examples:
-            message_params.append(MessageParam(content=example.user, role="user"))
-            message_params.append(MessageParam(content=example.assistant, role="assistant"))
+            message_params.append({"role": "user", "content": example.user})
+            message_params.append({"role": "assistant", "content": example.assistant})
         user_prompt = TextBlockParam(
             text=messages.user,
             type="text",
             cache_control=EPHEMERAL_CACHE_CONTROL
         )
-        message_params.append(MessageParam(content=[user_prompt], role="user"))
+        message_params.append({"role": "user", "content": [user_prompt]})
         return system_prompt, message_params

@@ -40,6 +40,7 @@ dependencies = [
   "types-protobuf>=5.29.1.20250403",
   "zstandard>=0.24.0",
   "json-schema-to-pydantic>=0.4.1",
+  "tqdm>=4.67.1",
 ]
 
 [project.urls]
