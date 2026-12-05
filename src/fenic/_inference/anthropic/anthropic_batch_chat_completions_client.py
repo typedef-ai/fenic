@@ -18,7 +18,6 @@ from anthropic import (
     RateLimitError,
 )
 from anthropic.types import (
-    MessageParam,
     ToolChoiceToolParam,
     ToolParam,
 )
@@ -192,7 +191,11 @@ class AnthropicBatchCompletionsClient(
             and request.temperature is not None
         ):
             # Anthropic does not allow configuring temperature if thinking is enabled.
-            messages_creation_payload.update({"temperature": request.temperature})
+            # anthropic>=1.0 no longer takes `temperature` as a keyword argument, so
+            # it goes in the request body, which works with every SDK version.
+            messages_creation_payload["extra_body"] = {
+                "temperature": request.temperature
+            }
 
         try:
             if request.structured_output:
@@ -390,9 +393,7 @@ class AnthropicBatchCompletionsClient(
         """
         approx_tool_tokens = self._sync_client.messages.count_tokens(
             model=self.model,
-            messages=[
-                MessageParam(content="user prompt", role="user"),
-            ],
+            messages=[{"role": "user", "content": "user prompt"}],
             system="empty",
             **self._structured_output_params(response_format, shape),
         )

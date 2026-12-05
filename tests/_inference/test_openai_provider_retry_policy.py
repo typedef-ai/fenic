@@ -9,7 +9,12 @@ from unittest.mock import Mock
 
 import httpx
 import pytest
-from openai import AsyncOpenAI, InternalServerError, RateLimitError
+from openai import (
+    AsyncOpenAI,
+    DefaultAsyncHttpxClient,
+    InternalServerError,
+    RateLimitError,
+)
 
 from fenic._inference import model_client as model_client_module
 from fenic._inference.model_client import TransientException
@@ -33,7 +38,7 @@ def test_async_factory_passes_zero_retries_and_preserves_transport_options(monke
     factory = Mock(return_value=object())
     transport = object()
     monkeypatch.setattr(
-        "fenic._inference.openai.openai_provider.httpx.AsyncClient",
+        "fenic._inference.openai.openai_provider.DefaultAsyncHttpxClient",
         lambda **kwargs: transport,
     )
     monkeypatch.setattr(
@@ -58,16 +63,15 @@ def test_provider_async_client_does_not_retry_a_retryable_response(monkeypatch):
         calls += 1
         return httpx.Response(503, request=request)
 
-    actual_async_client = httpx.AsyncClient
     transport = httpx.MockTransport(handler)
 
     def make_http_client(**kwargs):
-        return actual_async_client(transport=transport, **kwargs)
+        return DefaultAsyncHttpxClient(transport=transport, **kwargs)
 
     monkeypatch.setenv("OPENAI_API_KEY", "test")
     monkeypatch.setattr(
-        "fenic._inference.openai.openai_provider.httpx",
-        SimpleNamespace(AsyncClient=make_http_client),
+        "fenic._inference.openai.openai_provider.DefaultAsyncHttpxClient",
+        make_http_client,
     )
 
     async def invoke():
