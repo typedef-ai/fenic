@@ -915,6 +915,7 @@ dependencies = [
     { name = "pyarrow" },
     { name = "sqlglot" },
     { name = "tiktoken" },
+    { name = "tqdm" },
     { name = "types-protobuf" },
     { name = "zstandard" },
 ]
@@ -1013,6 +1014,7 @@ requires-dist = [
     { name = "scikit-learn", marker = "extra == 'cluster'", specifier = ">=1.7.2" },
     { name = "sqlglot", specifier = ">=29.0.1,<31.0.0" },
     { name = "tiktoken", specifier = ">=0.12.0" },
+    { name = "tqdm", specifier = ">=4.67.1" },
     { name = "types-protobuf", specifier = ">=5.29.1.20250403" },
     { name = "typesafe-sdk", marker = "extra == 'typesafe'", specifier = ">=0.7.0,<0.8.0" },
     { name = "zstandard", specifier = ">=0.24.0" },

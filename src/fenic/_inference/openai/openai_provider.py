@@ -2,8 +2,7 @@
 
 import logging
 
-import httpx
-from openai import AsyncOpenAI, OpenAI
+from openai import AsyncOpenAI, DefaultAsyncHttpxClient, DefaultHttpxClient, OpenAI
 
 from fenic._constants import MAX_MODEL_CLIENT_TIMEOUT
 from fenic.core._inference.model_provider import ModelProviderClass
@@ -25,14 +24,14 @@ class OpenAIModelProvider(ModelProviderClass):
         """Create an OpenAI client instance."""
         return OpenAI(
             base_url=self._base_url,
-            http_client=httpx.AsyncClient(timeout=MAX_MODEL_CLIENT_TIMEOUT),
+            http_client=DefaultHttpxClient(timeout=MAX_MODEL_CLIENT_TIMEOUT),
         )
 
     def create_aio_client(self):
         """Create an OpenAI async client instance."""
         return AsyncOpenAI(
             base_url=self._base_url,
-            http_client=httpx.AsyncClient(timeout=MAX_MODEL_CLIENT_TIMEOUT),
+            http_client=DefaultAsyncHttpxClient(timeout=MAX_MODEL_CLIENT_TIMEOUT),
             max_retries=0,
         )
 
