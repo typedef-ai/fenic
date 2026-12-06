@@ -16,6 +16,16 @@ CONTENT_BLOCK_DELTA = "content_block_delta"
 
 EPHEMERAL_CACHE_CONTROL = CacheControlEphemeralParam(type="ephemeral")
 
+# anthropic>=2.0 sends this API version by default. On it, the API rejects
+# `temperature` on every model, also when it comes through `extra_body`.
+TEMPERATURE_REMOVED_API_VERSION = "2026-10-21"
+
+
+def api_version_accepts_temperature(client) -> bool:
+        """Whether the API version that `client` sends still accepts `temperature`."""
+        version = getattr(client, "default_headers", {}).get("anthropic-version")
+        return not isinstance(version, str) or version < TEMPERATURE_REMOVED_API_VERSION
+
 def convert_messages(messages: LMRequestMessages) -> tuple[TextBlockParam, list[MessageParam]]:
         """Convert Fenic messages to Anthropic format.
 
