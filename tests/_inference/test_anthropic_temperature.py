@@ -2,14 +2,15 @@
 
 anthropic>=1.0 removed `temperature` from `messages.create()`/`.stream()`, so
 passing it as a keyword argument raises TypeError. `extra_body` sends the same
-JSON on every SDK version.
+JSON on every SDK version. API version 2026-10-21, which anthropic>=2.0 sends,
+rejects `temperature` on every model, so it is left out there.
 """
 
 import asyncio
 
 import pytest
 
-pytest.importorskip("anthropic")
+anthropic = pytest.importorskip("anthropic")
 
 from anthropic.types import Usage  # noqa: E402
 
@@ -27,7 +28,7 @@ from fenic._inference.types import (  # noqa: E402
 MODEL = "claude-haiku-4-5"
 
 
-def _payload_for(monkeypatch, temperature):
+def _payload_for(monkeypatch, temperature, api_version=None):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     client = AnthropicBatchCompletionsClient(
         model=MODEL,
@@ -35,6 +36,10 @@ def _payload_for(monkeypatch, temperature):
             rpm=100, input_tpm=10_000, output_tpm=10_000
         ),
     )
+    if api_version is not None:
+        client._client = client._client.with_options(
+            default_headers={"anthropic-version": api_version}
+        )
     payloads = []
 
     async def _stream(payload):
@@ -58,14 +63,31 @@ def _payload_for(monkeypatch, temperature):
 
 @pytest.mark.parametrize("temperature", [0.0, 0.7])
 def test_temperature_is_sent_in_the_request_body(monkeypatch, temperature):
-    payload = _payload_for(monkeypatch, temperature)
+    payload = _payload_for(monkeypatch, temperature, api_version="2023-06-01")
 
     assert "temperature" not in payload
     assert payload["extra_body"] == {"temperature": temperature}
 
 
 def test_no_temperature_sends_no_extra_body(monkeypatch):
-    payload = _payload_for(monkeypatch, None)
+    payload = _payload_for(monkeypatch, None, api_version="2023-06-01")
 
     assert "temperature" not in payload
     assert "extra_body" not in payload
+
+
+def test_temperature_is_left_out_on_api_version_2026_10_21(monkeypatch):
+    payload = _payload_for(monkeypatch, 0.7, api_version="2026-10-21")
+
+    assert "temperature" not in payload
+    assert "extra_body" not in payload
+
+
+def test_temperature_follows_the_sdk_default_api_version(monkeypatch):
+    payload = _payload_for(monkeypatch, 0.7)
+
+    # anthropic>=2.0 sends API version 2026-10-21 by default.
+    if int(anthropic.__version__.split(".")[0]) >= 2:
+        assert "extra_body" not in payload
+    else:
+        assert payload["extra_body"] == {"temperature": 0.7}

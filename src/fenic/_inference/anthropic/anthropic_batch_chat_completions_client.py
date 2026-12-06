@@ -33,6 +33,7 @@ from fenic._inference.anthropic.anthropic_utils import (
     INPUT_JSON_DELTA,
     MESSAGE_STOP,
     TEXT_DELTA,
+    api_version_accepts_temperature,
     convert_messages,
 )
 from fenic._inference.model_client import (
@@ -189,8 +190,10 @@ class AnthropicBatchCompletionsClient(
             not profile_configuration.thinking_enabled
             and self._model_parameters.supports_custom_temperature
             and request.temperature is not None
+            and api_version_accepts_temperature(self._client)
         ):
-            # Anthropic does not allow configuring temperature if thinking is enabled.
+            # Anthropic does not allow configuring temperature if thinking is enabled,
+            # and API version 2026-10-21 (sent by anthropic>=2.0) rejects it on every model.
             # anthropic>=1.0 no longer takes `temperature` as a keyword argument, so
             # it goes in the request body, which works with every SDK version.
             messages_creation_payload["extra_body"] = {
