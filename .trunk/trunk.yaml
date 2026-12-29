@@ -3,40 +3,40 @@
 # To learn more about the format of this file, see https://docs.trunk.io/reference/trunk-yaml
 version: 0.1
 cli:
-  version: 1.25.0
+  version: 1.31.0
 # Trunk provides extensibility via plugins. (https://docs.trunk.io/plugins)
 plugins:
   sources:
     - id: trunk
-      ref: v1.11.0
+      ref: v1.12.0
       uri: https://github.com/trunk-io/plugins
 # Many linters and tools depend on runtimes - configure them here. (https://docs.trunk.io/runtimes)
 runtimes:
   enabled:
     - go@1.25.11
-    - node@22.16.0
+    - node@22.18.0
     - python@3.11.9!
 # This is the section where you manage your linters. (https://docs.trunk.io/check/configuration)
 lint:
   enabled:
     - gitleaks@8.30.1
-    - trufflehog-git@3.97.4
-    - actionlint@1.7.12
-    - renovate@44.93.2
-    - shellcheck@0.11.0
-    - shfmt@3.14.1
+    - trufflehog-git@3.101.0
+    - actionlint@1.17.1
+    - renovate@45.57.3
+    - shellcheck@0.12.0
+    - shfmt@3.15.0
     # Polars 0.54.4 uses a Rust 1.95 array-length inference feature.
     - rustfmt@1.95.0
     - clippy@1.95.0
-    - ruff@0.16.7
+    - ruff@0.17.8
     - taplo@0.10.0
-    - checkov@3.3.17
+    - checkov@3.4.20
     - git-diff-check
-    - markdownlint@0.49.1
-    - osv-scanner@2.6.0
-    - prettier@3.9.6
-    - trivy@0.74.0
-    - trufflehog@3.97.4
+    - markdownlint@0.50.1
+    - osv-scanner@2.8.1
+    - prettier@3.10.3
+    - trivy@0.77.0
+    - trufflehog@3.101.0
     - yamllint@1.38.0
     - bandit@1.9.4
   definitions:
